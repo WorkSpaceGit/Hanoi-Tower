@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ханойська Вежа</title>
+  <style>
+    :root{--bg:#0b1220;--rod:#333;--panel:#0f1724cc;--gap:18px;}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,Arial;background:linear-gradient(180deg,var(--bg),#071019);color:#e6eef8}
+    .app{min-height:100vh;display:flex;flex-direction:column;gap:20px;padding:18px}
+    .header{display:flex;align-items:center;justify-content:space-between}
+    .menu-toggle{font-size:2rem;cursor:pointer;background:none;border:none;color:#e6eef8}
+    .panel{display:none;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:10px}
+    .panel.show{display:flex}
+    .controls{display:flex;gap:10px;align-items:center}
+    select,button{padding:8px 12px;border-radius:8px;border:1px solid #224;background:var(--panel);color:inherit}
+    .info{display:flex;gap:12px;align-items:center}
+    .badge{background:#0b2233;padding:6px 10px;border-radius:999px;border:1px solid #183047}
+    .game-wrap{flex:1;display:flex;align-items:flex-end;justify-content:center;padding:8px}
+    .board{display:flex;gap:var(--gap);align-items:flex-end;justify-content:space-between;width:100%;max-width:1100px;padding:18px;min-height:360px}
+    .rod{flex:1;min-width:80px;max-width:360px;padding-bottom:40px;display:flex;flex-direction:column;align-items:center;position:relative}
+    .base{width:100%;height:26px;background:var(--rod);border-radius:6px;position:absolute;bottom:0}
+    .pole{width:14px;background:var(--rod);border-radius:8px;position:absolute;bottom:26px;height:60%}
+    .disk{border-radius:6px;position:absolute;cursor:grab;display:flex;align-items:center;justify-content:center;user-select:none;color:#06131f;font-weight:700;box-shadow:0 4px 12px rgba(2,8,23,.6)}
+    .rod.highlight{outline:3px dashed rgba(100,180,255,.14)}
+    .footer{display:none;align-items:center;justify-content:center;padding:8px;font-size:.95rem}
+    .footer.show{display:flex}
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <button class="menu-toggle" id="menuBtn">≡</button>
+    <h1 style="margin-left:10px">Ханойська Вежа</h1>
+  </div>
+  <div class="panel" id="menuPanel">
+    <div class="controls">
+      <label for="level">Рівень:</label>
+      <select id="level">
+        <option value="3">3</option><option value="4">4</option><option value="5">5</option>
+        <option value="6">6</option><option value="7">7</option>
+      </select>
+      <label for="startRod">Початок:</label>
+      <select id="startRod"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option></select>
+      <button id="startBtn">Старт</button>
+    </div>
+    <div class="info">
+      <div class="badge">Ходи: <span id="moves">0</span></div>
+      <div class="badge">Мінімум: <span id="minMoves">-</span></div>
+    </div>
+  </div>
+  <div class="game-wrap">
+    <div class="board">
+      <div class="rod" id="rod-1" data-rod="1"></div>
+      <div class="rod" id="rod-2" data-rod="2"></div>
+      <div class="rod" id="rod-3" data-rod="3"></div>
+    </div>
+  </div>
+  <div class="footer" id="message">Правила: рухати лише верхній диск, більший на менший класти заборонено.</div>
+</div>
+<script>
+  // --- Toggle menu ---
+  const menuBtn=document.getElementById('menuBtn');
+  const menuPanel=document.getElementById('menuPanel');
+  const footer=document.getElementById('message');
+  menuBtn.onclick=()=>{
+    const expanded=menuPanel.classList.toggle('show');
+    footer.classList.toggle('show',expanded);
+    menuBtn.textContent=expanded?"−":"≡";
+  };
+
+  // --- Game logic (без змін) ---
+  const rods=[[],[],[]];let diskCount=3,moves=0,selectedDisk=null;
+  const movesEl=document.getElementById('moves'),minMovesEl=document.getElementById('minMoves'),msg=document.getElementById('message');
+  function getW(cw,i){const mw=Math.min(cw*.75,240),lw=Math.min(cw*.28,48),t=(i-1)/(diskCount-1||1);return Math.round(mw-t*(mw-lw))}
+  function render(){for(let i=1;i<=3;i++){const r=document.getElementById('rod-'+i);r.innerHTML='<div class="base"></div><div class="pole"></div>';attach(r)}
+    const cw=Math.min(document.querySelector('.rod').clientWidth,360)
+    for(let r=0;r<3;r++){const s=rods[r];for(let i=0;i<s.length;i++){const v=s[i],d=document.createElement('div');d.className='disk';d.dataset.size=v;d.dataset.rod=r;d.draggable=true;d.id='d'+v;const w=getW(cw,v);d.style.width=w+'px';d.style.left=((cw-w)/2)+'px';const h=Math.max(28,Math.round(220/diskCount));d.style.height=h+'px';d.style.bottom=(26+i*(h+6))+'px';
+const colors = ["#768fc0", "#ed799c", "#faa367", "#a27763", "#8cdaea", "#f7f068", "#f4f9ff"];d.style.background = colors[v-1] || "#ccc";
+if(i===s.length-1){d.addEventListener('dragstart',e=>e.dataTransfer.setData('text',d.id));d.addEventListener('touchstart',()=>sel(d),{passive:true});d.addEventListener('click',e=>{e.stopPropagation();sel(d)})}else{d.draggable=false;d.style.cursor='not-allowed'};document.getElementById('rod-'+(r+1)).appendChild(d)}}movesEl.textContent=moves;minMovesEl.textContent=(Math.pow(2,diskCount)-1)}
+  function attach(r){r.ondragover=e=>{e.preventDefault();r.classList.add('highlight')};r.ondragleave=()=>r.classList.remove('highlight');r.ondrop=e=>{e.preventDefault();r.classList.remove('highlight');const d=document.getElementById(e.dataTransfer.getData('text'));if(d)move(+d.dataset.size,+d.dataset.rod,+r.dataset.rod-1)};r.onclick=()=>{if(selectedDisk){move(+selectedDisk.dataset.size,+selectedDisk.dataset.rod,+r.dataset.rod-1);clr()}};r.addEventListener('touchend',()=>{if(selectedDisk){move(+selectedDisk.dataset.size,+selectedDisk.dataset.rod,+r.dataset.rod-1);clr()}})}
+  function sel(d){clr();selectedDisk=d;d.style.outline='2px solid #fff3';msg.textContent='Обрано диск.'}
+  function clr(){if(selectedDisk)selectedDisk.style.outline='';selectedDisk=null;msg.textContent='Правила: рухати лише верхній диск, більший на менший класти заборонено.'}
+  function move(v,f,t){if(f===t)return;const F=rods[f];if(!F.length||F[F.length-1]!==v)return;const T=rods[t],top=T[T.length-1];if(top!==undefined&&v<top){msg.textContent='Хибний хід';setTimeout(()=>msg.textContent='Правила: рухати лише верхній диск, більший на менший класти заборонено.',1e3);return}F.pop();T.push(v);moves++;render();check()}
+  function check(){for(let r=0;r<3;r++){if(rods[r].length===diskCount&&rods[r].every((v,i)=>v===i+1)){msg.textContent=`Вітаю! Ходи: ${moves} (мін: ${Math.pow(2,diskCount)-1})`;return}}}
+  function init(){diskCount=Math.max(3,Math.min(7,+level.value||3));rods[0]=[];rods[1]=[];rods[2]=[];for(let s=1;s<=diskCount;s++)rods[startRod.value-1].push(s);moves=0;clr();render()}
+  startBtn.onclick=init;window.onresize=render;init();
+</script>
+</body>
+</html>
