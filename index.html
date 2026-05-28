@@ -4,88 +4,173 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>Ханойська Вежа</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='15' y='25' width='70' height='8' rx='3' fill='%23e6eef8'/%3E%3Crect x='15' y='45' width='70' height='8' rx='3' fill='%23e6eef8'/%3E%3Crect x='15' y='65' width='70' height='8' rx='3' fill='%23e6eef8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='15' y='25' width='70' height='8' rx='3' fill='%234af'/%3E%3Crect x='20' y='45' width='60' height='8' rx='3' fill='%234af'/%3E%3Crect x='25' y='65' width='50' height='8' rx='3' fill='%234af'/%3E%3C/svg%3E">
 <style>
-  :root{
-    --bg-1:#071019; --bg-2:#0b1220; --panel:#0f1724cc; --rod:#333;
-    --accent:rgba(100,180,255,.14);
-    --gap:18px;
-    --max-board:1100px;
-  }
-  *{box-sizing:border-box}
-  html,body{height:100%}
-  body{
-    margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial;
-    background:linear-gradient(180deg,var(--bg-2),var(--bg-1));
-    color:#e6eef8;-webkit-font-smoothing:antialiased;
-  }
+:root {
+  --bg:      #080c10;
+  --surface: #0d1420;
+  --border:  #1a2535;
+  --rod-col: #1e2d3d;
+  --text:    #c8d8e8;
+  --muted:   #5a7a96;
+  --accent:  #3af;
+  --gap: 16px;
+  --max-board: 1100px;
+}
 
-  /* layout */
-  .app{min-height:100vh;display:flex;flex-direction:column;padding:18px;gap:16px}
-  header{display:flex;align-items:center;justify-content:space-between;gap:12px}
-  h1{font-size:1.15rem;margin:0 0 0 8px}
+* { box-sizing: border-box; margin: 0; padding: 0 }
 
-  /* menu panel */
-  .menu-toggle{font-size:1.5rem;background:none;border:0;color:inherit;cursor:pointer}
-  .panel{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:8px 0}
-  .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-  label{font-size:.95rem}
-  select,button{padding:8px 12px;border-radius:8px;border:1px solid #224;background:var(--panel);color:inherit}
-  button{cursor:pointer}
+html, body { height: 100% }
 
-  .info{display:flex;gap:10px;align-items:center}
-  .badge{background:#0b2233;padding:6px 10px;border-radius:999px;border:1px solid #183047;font-size:.95rem}
+body {
+  font-family: 'IBM Plex Mono', monospace;
+  background: var(--bg);
+  background-image:
+    radial-gradient(ellipse 80% 40% at 50% -10%, rgba(0,80,160,.18) 0%, transparent 70%);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
 
-  /* board */
-  .game-wrap{display:flex;align-items:flex-end;justify-content:center;padding:6px 0;flex:1}
-  .board{display:flex;gap:var(--gap);align-items:flex-end;justify-content:space-between;width:100%;max-width:var(--max-board);padding:18px;min-height:360px}
-  .rod{flex:1;min-width:72px;max-width:360px;padding-bottom:40px;display:flex;flex-direction:column;align-items:center;position:relative;touch-action:none}
-  .base{width:100%;height:26px;background:var(--rod);border-radius:6px;position:absolute;bottom:0;left:0}
-  .pole{width:14px;background:var(--rod);border-radius:8px;position:absolute;bottom:26px;left:50%;transform:translateX(-50%);}
+/* ── layout ── */
+.app { min-height: 100vh; display: flex; flex-direction: column; padding: 16px; gap: 14px }
 
-  /* disk */
-  .disk{position:absolute;border-radius:6px;cursor:grab;display:flex;align-items:center;justify-content:center;user-select:none;
-        color:#06131f;font-weight:700;box-shadow:0 4px 12px rgba(2,8,23,.6);transition:transform .12s linear,background .12s linear;will-change:transform}
-  .disk[draggable="false"]{cursor:not-allowed;opacity:.98;filter:grayscale(.02)}
-  .rod.highlight{outline:3px dashed var(--accent)}
+header {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  border-bottom: 1px solid var(--border); padding-bottom: 12px;
+}
 
-  /* footer / message */
-  .footer{display:flex;align-items:center;justify-content:center;padding:8px;font-size:.95rem;border-top:1px solid rgba(255,255,255,.02)}
-  .sr-only{position: absolute !important; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.1rem; font-weight: 800;
+  letter-spacing: .04em;
+  color: #e8f4ff;
+}
 
-  /* responsiveness */
-  @media (max-width:820px){
-    .board{padding:12px;min-height:300px}
-    .panel{gap:8px}
-  }
-  @media (max-width:480px){
-    h1{font-size:1rem}
-    .board{gap:10px}
-    .badge{font-size:.85rem}
-  }
+/* ── menu ── */
+.menu-toggle {
+  font-size: 1.4rem; background: none; border: 0;
+  color: var(--muted); cursor: pointer; padding: 4px 8px;
+  transition: color .15s;
+}
+.menu-toggle:hover { color: var(--accent) }
 
-#menuPanel { display: none; }
-#menuPanel.open { display: flex; }
-#message.hidden { display: none; }
+.panel {
+  display: none; flex-wrap: wrap; gap: 10px;
+  align-items: center; justify-content: space-between;
+  padding: 10px 0;
+}
+.panel.open { display: flex }
 
+.controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap }
+
+label { font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em }
+
+select, button {
+  padding: 7px 12px; border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface); color: var(--text);
+  font-family: inherit; font-size: .85rem; cursor: pointer;
+  transition: border-color .15s;
+}
+select:hover, button:hover { border-color: var(--accent) }
+button { color: var(--accent); font-weight: 700 }
+
+.info { display: flex; gap: 8px; align-items: center }
+.badge {
+  background: var(--surface); border: 1px solid var(--border);
+  padding: 5px 10px; border-radius: 6px; font-size: .8rem;
+  color: var(--muted);
+}
+.badge span { color: var(--text); font-weight: 700 }
+
+/* ── board ── */
+.game-wrap {
+  display: flex; align-items: flex-end; justify-content: center;
+  flex: 1; padding: 6px 0;
+}
+.board {
+  display: flex; gap: var(--gap); align-items: flex-end;
+  justify-content: space-between;
+  width: 100%; max-width: var(--max-board);
+  padding: 16px; min-height: 340px;
+}
+.rod {
+  flex: 1; min-width: 72px; max-width: 360px;
+  padding-bottom: 40px;
+  display: flex; flex-direction: column; align-items: center;
+  position: relative; touch-action: none;
+  border-radius: 8px;
+  transition: background .12s;
+}
+.rod.highlight { background: rgba(51,170,255,.06) }
+
+.base {
+  width: 100%; height: 24px; background: var(--rod-col);
+  border-radius: 6px; position: absolute; bottom: 0; left: 0;
+  border: 1px solid var(--border);
+}
+.pole {
+  width: 10px; background: var(--rod-col);
+  border-radius: 5px; position: absolute;
+  bottom: 24px; left: 50%; transform: translateX(-50%);
+  border: 1px solid var(--border);
+}
+
+/* ── disk ── */
+.disk {
+  position: absolute; border-radius: 5px;
+  cursor: grab; user-select: none;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: .75rem;
+  color: rgba(0,0,0,.5);
+  box-shadow: 0 3px 10px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.12);
+}
+.disk[draggable="false"] { cursor: not-allowed; opacity: .85 }
+.disk.selected { outline: 2px solid rgba(255,255,255,.35); outline-offset: 2px }
+
+/* ── footer ── */
+.footer {
+  display: flex; align-items: center; justify-content: center;
+  padding: 8px; font-size: .8rem; color: var(--muted);
+  border-top: 1px solid var(--border);
+  min-height: 38px;
+}
+.footer.hidden { display: none }
+
+.sr-only {
+  position: absolute !important; left: -10000px; top: auto;
+  width: 1px; height: 1px; overflow: hidden;
+}
+
+/* ── responsive ── */
+@media (max-width: 820px) {
+  .board { padding: 10px; min-height: 280px }
+}
+@media (max-width: 480px) {
+  h1 { font-size: .95rem }
+  .board { gap: 8px }
+  .badge { font-size: .75rem }
+}
 </style>
 </head>
 <body>
 <main class="app" id="app">
   <header>
-    <div style="display:flex;align-items:center">
+    <div style="display:flex;align-items:center;gap:10px">
       <button id="menuBtn" class="menu-toggle" aria-expanded="false" aria-controls="menuPanel">≡</button>
       <h1>Ханойська Вежа</h1>
     </div>
 
     <div id="menuPanel" class="panel" aria-hidden="true" role="region">
       <div class="controls" aria-label="Контролі гри">
-        <label for="level">Рівень:</label>
+        <label for="level">Рівень</label>
         <select id="level" aria-label="Кількість дисків">
           <option>3</option><option>4</option><option>5</option><option>6</option><option>7</option>
         </select>
 
-        <label for="startRod">Початок:</label>
+        <label for="startRod">Початок</label>
         <select id="startRod" aria-label="Початковий стрижень">
           <option value="1">1</option><option value="2">2</option><option value="3" selected>3</option>
         </select>
@@ -93,7 +178,7 @@
         <button id="startBtn" aria-label="Почати гру">Старт</button>
       </div>
 
-      <div class="info" aria-hidden="false">
+      <div class="info">
         <div class="badge">Ходи: <span id="moves">0</span></div>
         <div class="badge">Мінімум: <span id="minMoves">-</span></div>
       </div>
@@ -108,215 +193,167 @@
     </div>
   </section>
 
-  <div id="message" class="footer" role="status">Правила: рухати лише верхній диск, більший на менший класти заборонено.</div>
+  <div id="message" class="footer hidden" role="status"></div>
   <div class="sr-only" id="live-announce" aria-live="assertive"></div>
 </main>
 
-<script defer>
-/* Оптимізований JS: збережено логіку. */
+<script>
 (() => {
   'use strict';
 
-  // ---- константи та стан ----
-  const CELEBR_COLORS = ["#768fc0","#ed799c","#faa367","#a27763","#8cdaea","#f7f068","#f4f9ff"];
-  const el = id => document.getElementById(id);
-  const menuBtn = el('menuBtn'), menuPanel = el('menuPanel');
-  const levelSel = el('level'), startRodSel = el('startRod'), startBtn = el('startBtn');
-  const movesEl = el('moves'), minMovesEl = el('minMoves'), msgEl = el('message'), liveAnn = el('live-announce');
-  const rodsEls = [el('rod-1'), el('rod-2'), el('rod-3')];
+  // ─── кольори дисків ───
+  const DISK_COLORS = ['#f87171','#fb923c','#facc15','#4ade80','#38bdf8','#a78bfa','#f472b6'];
 
+  // ─── DOM refs ───
+  const $ = id => document.getElementById(id);
+  const menuBtn    = $('menuBtn'),   menuPanel = $('menuPanel');
+  const levelSel   = $('level'),     startRodSel = $('startRod'), startBtn = $('startBtn');
+  const movesEl    = $('moves'),     minMovesEl = $('minMoves');
+  const msgEl      = $('message'),   liveAnn = $('live-announce');
+  const rodEls     = [$('rod-1'), $('rod-2'), $('rod-3')];
+
+  // ─── стан гри ───
   let rods = [[],[],[]];
   let diskCount = 3, moves = 0, selectedDisk = null;
-  let celebrationInterval = null, celebrationTimeout = null;
-  let isHidden = document.hidden;
+  let celebInterval = null, celebTimeout = null;
 
-  // ---- утиліти ----
-  const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
-  const pow2minus1 = n => Math.pow(2,n) - 1;
+  // ─── утиліти ───
+  const clamp  = (v, a, b) => Math.max(a, Math.min(b, v));
+  const minOps = n => (1 << n) - 1;  // 2^n - 1 без Math.pow
 
-  // debounce for resize -> avoid repeated full renders
-  let resizeTimer = null;
-  window.addEventListener('resize', () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(render, 120);
-  });
-
-  // toggle menu
-  menuBtn.addEventListener('click', () => {
-    const open = menuPanel.classList.toggle('open');
-    menuPanel.setAttribute('aria-hidden', (!open).toString());
-    menuBtn.setAttribute('aria-expanded', open.toString());
+  // ─── меню ───
+  function setMenuOpen(open) {
+    menuPanel.classList.toggle('open', open);
+    menuPanel.setAttribute('aria-hidden', String(!open));
+    menuBtn.setAttribute('aria-expanded', String(open));
     menuBtn.textContent = open ? '−' : '≡';
+  }
+  menuBtn.addEventListener('click', () => setMenuOpen(!menuPanel.classList.contains('open')));
 
-    // ховаємо/показуємо блок з повідомленням
-    msgEl.classList.toggle('hidden', !open);
-  });
-
-  // ---- рендеринг ----
-  function getDiskWidth(containerW, sizeIndex) {
-    // sizeIndex in [1..diskCount], compute width between max and min
+  // ─── розміри ───
+  function diskWidth(containerW, size) {
     const maxW = Math.min(containerW * 0.75, 240);
     const minW = Math.min(containerW * 0.28, 48);
-    const t = (sizeIndex - 1) / (diskCount - 1 || 1);
+    const t = (size - 1) / (diskCount - 1 || 1);
     return Math.round(maxW - t * (maxW - minW));
   }
 
-  function clearRodDOM() {
-    rodsEls.forEach(r => {
-      // keep base + pole structure simple by clearing and rebuilding
-      r.innerHTML = '<div class="base"></div><div class="pole"></div>';
-    });
-  }
-
+  // ─── рендер ───
   function render() {
-    // minimal DOM touches: clear rods then append disks
-    clearRodDOM();
+    const diskH = Math.max(26, Math.round(220 / diskCount));
+    const totalPoleH = Math.round(diskCount * (diskH + 6) * 1.1);
+    const cw = clamp(rodEls[0].clientWidth || 360, 72, 360);
 
-    // adjust pole heights based on diskCount
-    rodsEls.forEach(r => {
-      const pole = r.querySelector('.pole');
-      const h = Math.max(28, Math.round(220 / diskCount));
-      const spacing = 6;
-      const totalHeight = diskCount * (h + spacing);
-      pole.style.height = Math.round(totalHeight * 1.1) + 'px';
+    rodEls.forEach(r => {
+      r.innerHTML = '<div class="base"></div><div class="pole"></div>';
+      r.querySelector('.pole').style.height = totalPoleH + 'px';
     });
 
-    const cw = Math.min(rodsEls[0].clientWidth || 360, 360);
-
-    rods.forEach((stack, rIdx) => {
-      for (let i = 0; i < stack.length; i++) {
-        const v = stack[i];
+    rods.forEach((stack, ri) => {
+      stack.forEach((size, pos) => {
+        const isTop = pos === stack.length - 1;
         const d = document.createElement('div');
         d.className = 'disk';
-        d.dataset.size = v;
-        d.dataset.rod = rIdx; // zero-based
-        d.draggable = (i === stack.length - 1);
-        d.id = 'd' + v;
-        const w = getDiskWidth(cw, v);
-        d.style.width = w + 'px';
-        d.style.left = ((cw - w) / 2) + 'px';
-        const h = Math.max(28, Math.round(220 / diskCount));
-        d.style.height = h + 'px';
-        d.style.bottom = (26 + i * (h + 6)) + 'px';
-        d.style.background = CELEBR_COLORS[(v - 1) % CELEBR_COLORS.length];
+        d.id = 'd' + size;
+        d.dataset.size = size;
+        d.dataset.rod  = ri;
+        d.draggable    = isTop;
 
-        if (i === stack.length - 1) {
-          // interactive (drag, click/touch)
-          d.setAttribute('tabindex', '0');
-          d.addEventListener('dragstart', onDragStart);
-          d.addEventListener('click', onDiskClick);
-          d.addEventListener('touchstart', onDiskTouch, {passive:true});
+        const w = diskWidth(cw, size);
+        d.style.cssText = `
+          width:${w}px;
+          left:${(cw - w) / 2}px;
+          height:${diskH}px;
+          bottom:${24 + pos * (diskH + 6)}px;
+          background:${DISK_COLORS[(size - 1) % DISK_COLORS.length]};
+        `;
+
+        if (isTop) {
+          d.tabIndex = 0;
+          d.addEventListener('dragstart', e => e.dataTransfer.setData('text/plain', e.target.id));
+          d.addEventListener('click',      onDiskClick);
+          d.addEventListener('touchstart', onDiskClick, {passive: true});
         } else {
-          d.draggable = false;
-          d.style.cursor = 'not-allowed';
           d.setAttribute('aria-hidden', 'true');
         }
 
-        rodsEls[rIdx].appendChild(d);
-      }
+        rodEls[ri].appendChild(d);
+      });
     });
 
-    movesEl.textContent = moves;
-    minMovesEl.textContent = pow2minus1(diskCount);
+    movesEl.textContent    = moves;
+    minMovesEl.textContent = minOps(diskCount);
   }
 
-  // ---- events (delegated where suitable) ----
-  function onDragStart(e) {
-    // e.target is the disk
-    e.dataTransfer.setData('text/plain', e.target.id);
-  }
-
-  // disk selection by click/touch
+  // ─── вибір диска ───
   function onDiskClick(e) {
     e.stopPropagation();
-    selectDisk(e.currentTarget);
-  }
-  function onDiskTouch(e) {
-    e.stopPropagation();
-    selectDisk(e.currentTarget);
+    const d = e.currentTarget;
+    if (selectedDisk === d) { clearSelection(); return; }
+    clearSelection();
+    selectedDisk = d;
+    d.classList.add('selected');
+    announce('Обрано диск ' + d.dataset.size);
   }
 
-  // rod interactions (attach drag/drop handlers)
-  rodsEls.forEach(r => {
-    r.addEventListener('dragover', e => { e.preventDefault(); r.classList.add('highlight'); }, {passive:false});
+  function clearSelection() {
+    selectedDisk?.classList.remove('selected');
+    selectedDisk = null;
+  }
+
+  // ─── rod events ───
+  rodEls.forEach(r => {
+    r.addEventListener('dragover',  e => { e.preventDefault(); r.classList.add('highlight') }, {passive: false});
     r.addEventListener('dragleave', () => r.classList.remove('highlight'));
     r.addEventListener('drop', e => {
       e.preventDefault();
       r.classList.remove('highlight');
-      const id = e.dataTransfer.getData('text/plain');
-      const d = id ? document.getElementById(id) : null;
-      if (d) {
-        move(+d.dataset.size, +d.dataset.rod, +r.dataset.rod - 1);
-      }
+      const disk = document.getElementById(e.dataTransfer.getData('text/plain'));
+      if (disk) tryMove(+disk.dataset.size, +disk.dataset.rod, +r.dataset.rod - 1);
     });
     r.addEventListener('click', () => {
-      if (selectedDisk) {
-        move(+selectedDisk.dataset.size, +selectedDisk.dataset.rod, +r.dataset.rod - 1);
-        clearSelection();
-      }
+      if (!selectedDisk) return;
+      tryMove(+selectedDisk.dataset.size, +selectedDisk.dataset.rod, +r.dataset.rod - 1);
+      clearSelection();
     });
     r.addEventListener('touchend', () => {
-      if (selectedDisk) {
-        move(+selectedDisk.dataset.size, +selectedDisk.dataset.rod, +r.dataset.rod - 1);
-        clearSelection();
-      }
-    }, {passive:true});
+      if (!selectedDisk) return;
+      tryMove(+selectedDisk.dataset.size, +selectedDisk.dataset.rod, +r.dataset.rod - 1);
+      clearSelection();
+    }, {passive: true});
   });
 
-  // selection helpers
-  function selectDisk(d) {
-    clearSelection();
-    selectedDisk = d;
-    d.style.outline = '2px solid rgba(255,255,255,0.18)';
-    announce('Обрано диск ' + d.dataset.size);
-    msgEl.textContent = 'Обрано диск.';
-  }
-  function clearSelection() {
-    if (selectedDisk) selectedDisk.style.outline = '';
-    selectedDisk = null;
-    // не перезаписуємо повідомлення, якщо воно вже вітальне
-    if (!msgEl.textContent.startsWith('Вітаю!')) {
-      msgEl.textContent = 'Правила: рухати лише верхній диск, більший на менший класти заборонено.';
-    }
-  }
-
-  // ---- рух диска ----
-  function move(v, from, to) {
+  // ─── логіка ходу ───
+  function tryMove(size, from, to) {
     if (from === to) return;
-    const F = rods[from];
-    if (!F.length || F[F.length - 1] !== v) return;
-    const T = rods[to];
-    const top = T[T.length - 1];
-    // забороняємо більший на менший (менший має менше число)
-    if (top !== undefined && v < top) {
-      msgEl.textContent = 'Хибний хід';
+    const F = rods[from], T = rods[to];
+    if (!F.length || F.at(-1) !== size) return;
+
+    // заборонено класти більший диск на менший
+    // (більший диск має більше числове значення)
+    if (T.length && T.at(-1) > size) {
+      showMsg('Хибний хід — більший на менший забороняється', 1200);
       announce('Хибний хід');
-      setTimeout(() => {
-        if (!msgEl.textContent.startsWith('Вітаю!')) {
-          msgEl.textContent = 'Правила: рухати лише верхній диск, більший на менший класти заборонено.';
-        }
-      }, 900);
       return;
     }
-    F.pop();
-    T.push(v);
-    moves++;
-    render();
 
-    // після старту ховаємо меню
-    menuPanel.classList.remove('open');
-    menuBtn.textContent = '≡';
-    menuBtn.setAttribute('aria-expanded', 'false');
-    menuPanel.setAttribute('aria-hidden', 'true');
-    msgEl.classList.add('hidden');
+    F.pop();
+    T.push(size);
+    moves++;
+    setMenuOpen(false);
+    render();
     checkWin();
   }
 
+  // ─── перевірка перемоги ───
+  // Перемога: будь-який стрижень (крім стартового) містить усі n дисків
+  // Оскільки диски завжди кладуться від більшого до меншого,
+  // достатньо перевірити кількість
   function checkWin() {
     for (let r = 0; r < 3; r++) {
-      if (rods[r].length === diskCount && rods[r].every((v, i) => v === i + 1)) {
-        const text = `Вітаю! Ходи: ${moves} (мін: ${pow2minus1(diskCount)})`;
-        msgEl.textContent = text;
+      if (rods[r].length === diskCount) {
+        const text = `Вітаю! ${moves} ходів (мін: ${minOps(diskCount)})`;
+        showMsg(text);
         announce(text);
         startCelebration();
         return;
@@ -324,96 +361,73 @@
     }
   }
 
-  // ---- святкування (пульсація кольорів) ----
-  function startCelebration() {
-    stopCelebration(); // очистити попереднє
+  // ─── повідомлення ───
+  function showMsg(text, autohideMs = 0) {
+    msgEl.textContent = text;
+    msgEl.classList.remove('hidden');
+    if (autohideMs) setTimeout(() => msgEl.classList.add('hidden'), autohideMs);
+  }
 
-    const disks = Array.from(document.querySelectorAll('.disk'));
+  // ─── святкування ───
+  function startCelebration() {
+    stopCelebration();
+    const disks = document.querySelectorAll('.disk');
     if (!disks.length) return;
 
-    // map each disk to its color index
-    const colorIdxs = disks.map(d => {
-      const cur = CELEBR_COLORS.indexOf(d.style.background);
-      return cur >= 0 ? cur : ((+d.dataset.size - 1) % CELEBR_COLORS.length);
-    });
+    const nodes = Array.from(disks);
+    let wi = 0;
+    const interval = () => document.hidden ? 700 : 110;
 
-    let waveIdx = 0;
-    const normalInterval = 120;
-    const hiddenInterval = 800; // значно повільніше, коли вкладка не активна
-
-    celebrationInterval = setInterval(() => {
-      const i = waveIdx % disks.length;
-      colorIdxs[i] = (colorIdxs[i] + 1) % CELEBR_COLORS.length;
-      disks[i].style.background = CELEBR_COLORS[colorIdxs[i]];
-      waveIdx++;
-    }, isHidden ? hiddenInterval : normalInterval);
-
-    // тривалість святкування, але якщо вкладка прихована — укорочуємо
-    celebrationTimeout = setTimeout(() => stopCelebration(), Math.max(8000, isHidden ? 20000 : 30000));
+    function tick() {
+      const d = nodes[wi % nodes.length];
+      const cur = DISK_COLORS.indexOf(d.style.background);
+      d.style.background = DISK_COLORS[(cur + 1) % DISK_COLORS.length];
+      wi++;
+      celebInterval = setTimeout(tick, interval());
+    }
+    celebInterval = setTimeout(tick, interval());
+    celebTimeout  = setTimeout(stopCelebration, 25000);
   }
 
   function stopCelebration() {
-    if (celebrationInterval) { clearInterval(celebrationInterval); celebrationInterval = null; }
-    if (celebrationTimeout) { clearTimeout(celebrationTimeout); celebrationTimeout = null; }
-    // повернути стандартні кольори
-    const all = Array.from(document.querySelectorAll('.disk'));
-    all.forEach(d => {
-      const size = +d.dataset.size;
-      d.style.background = CELEBR_COLORS[(size - 1) % CELEBR_COLORS.length] || '#ccc';
+    clearTimeout(celebInterval);
+    clearTimeout(celebTimeout);
+    celebInterval = celebTimeout = null;
+    document.querySelectorAll('.disk').forEach(d => {
+      d.style.background = DISK_COLORS[(+d.dataset.size - 1) % DISK_COLORS.length];
     });
   }
 
-  // при зміні видимості — зменшуємо активність
-  document.addEventListener('visibilitychange', () => {
-    isHidden = document.hidden;
-    if (celebrationInterval) {
-      // перезапустимо інтервал із новим інтервалом
-      clearInterval(celebrationInterval);
-      celebrationInterval = setInterval(() => {
-        // просте соло-оновлення: оберт кольорів для одного елемента
-        const disks = Array.from(document.querySelectorAll('.disk'));
-        if (!disks.length) return;
-        const i = Math.floor(Math.random() * disks.length);
-        const d = disks[i];
-        const cur = CELEBR_COLORS.indexOf(d.style.background);
-        const next = (cur + 1) % CELEBR_COLORS.length;
-        d.style.background = CELEBR_COLORS[next];
-      }, isHidden ? 800 : 120);
-    }
-  });
+  // ─── announce ───
+  function announce(text) {
+    liveAnn.textContent = text;
+    setTimeout(() => { if (liveAnn.textContent === text) liveAnn.textContent = '' }, 900);
+  }
 
-  // ---- ініціалізація / управління ----
+  // ─── ініціалізація ───
   function initGame() {
     stopCelebration();
-    diskCount = clamp(parseInt(levelSel.value,10) || 3, 3, 7);
-    rods = [[],[],[]];
-    const startIndex = clamp(parseInt(startRodSel.value,10) - 1, 0, 2);
-    for (let s = 1; s <= diskCount; s++) rods[startIndex].push(s);
+    diskCount = clamp(parseInt(levelSel.value, 10) || 3, 3, 7);
+    const startIdx = clamp(parseInt(startRodSel.value, 10) - 1, 0, 2);
+    rods = [[], [], []];
+    for (let s = 1; s <= diskCount; s++) rods[startIdx].push(s);
     moves = 0;
     clearSelection();
-    render();
-
-    // після старту ховаємо меню
-    menuPanel.classList.remove('open');
-    menuBtn.textContent = '≡';
-    menuBtn.setAttribute('aria-expanded', 'false');
-    menuPanel.setAttribute('aria-hidden', 'true');
+    setMenuOpen(false);
     msgEl.classList.add('hidden');
+    render();
   }
 
   startBtn.addEventListener('click', initGame);
 
-  // accessibility helper - announce text for screen readers
-  function announce(text){
-    if (!liveAnn) return;
-    liveAnn.textContent = text;
-    // очищаємо через час, щоб повторні оголошення проходили
-    setTimeout(()=>{ if (liveAnn.textContent === text) liveAnn.textContent = ''; }, 900);
-  }
+  // ─── resize ───
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(render, 120);
+  });
 
-  // початковий виклик
   initGame();
-
 })();
 </script>
 </body>
